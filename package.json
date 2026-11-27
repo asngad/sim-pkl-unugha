@@ -1,0 +1,32 @@
+{
+  "name": "aplikasi-laporan-pkl-unugha",
+  "version": "1.0.0",
+  "description": "Sistem Informasi Laporan PKL Harian, Mingguan, dan Laporan Akhir - LPTNU UNUGHA Cilacap",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "sync:cloud": "node scripts/deploy-all.js --sync-only",
+    "deploy:all": "node scripts/deploy-all.js --all",
+    "deploy:vercel": "node scripts/deploy-all.js --vercel",
+    "deploy:firebase": "node scripts/deploy-all.js --firebase",
+    "deploy:cloudflare": "node scripts/deploy-all.js --cloudflare"
+  },
+  "keywords": [
+    "pkl",
+    "laporan-harian",
+    "laporan-mingguan",
+    "unugha",
+    "network-struktural",
+    "firebase",
+    "vercel"
+  ],
+  "author": "Mohammad Asngad",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "firebase": "^10.12.0"
+  }
+}

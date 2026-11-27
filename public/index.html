@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIM-PKL | Sistem Informasi Laporan PKL LPTNU UNUGHA Cilacap</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- html2pdf.js for Direct PDF Download -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            unugha: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 flex h-screen overflow-hidden">
+
+  <!-- ==================== FULLSCREEN LOGIN PORTAL ==================== -->
+  <div id="screen-login" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 overflow-y-auto">
+    <div class="max-w-md w-full bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden my-auto animate-fade-in">
+      <!-- Header Banner with Logo -->
+      <div class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-800 p-6 text-center text-white relative">
+        <div class="w-20 h-20 mx-auto rounded-2xl bg-white p-2.5 shadow-lg flex items-center justify-center mb-3">
+          <img src="assets/unugha_logo.png" alt="Logo UNUGHA" class="w-full h-full object-contain">
+        </div>
+        <h2 class="text-xl font-bold tracking-wide">SIM-PKL UNUGHA</h2>
+        <p class="text-xs text-emerald-200 mt-1 font-medium">Sistem Monitoring & Laporan Praktik Kerja Lapangan</p>
+        <span class="inline-block mt-2 px-3 py-1 rounded-full bg-emerald-950/40 text-[11px] text-emerald-300 font-medium border border-emerald-500/30">
+          FMIKOM UNUGHA • LPTNU Cilacap
+        </span>
+      </div>
+
+      <!-- Main Login Body -->
+      <div class="p-6 space-y-4">
+        <!-- Error alert box -->
+        <div id="login-error-alert" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
+          <i class="fa-solid fa-circle-exclamation text-rose-500 text-sm"></i>
+          <span id="login-error-msg">NIM / Username atau Password salah.</span>
+        </div>
+
+        <!-- Standard Login Form -->
+        <form id="form-login" onsubmit="handleLoginSubmit(event)" class="space-y-3.5 text-xs">
+          <div>
+            <label class="block text-slate-700 font-semibold mb-1">NIM / Username</label>
+            <div class="relative">
+              <i class="fa-solid fa-user absolute left-3 top-3 text-slate-400"></i>
+              <input type="text" id="login-username" placeholder="Contoh: 23EO10053 atau dpl" required class="w-full pl-9 pr-3 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 font-medium text-slate-800">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-slate-700 font-semibold mb-1">Password</label>
+            <div class="relative">
+              <i class="fa-solid fa-lock absolute left-3 top-3 text-slate-400"></i>
+              <input type="password" id="login-password" placeholder="Masukkan password" required class="w-full pl-9 pr-10 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 font-medium text-slate-800">
+              <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600" title="Lihat Password">
+                <i class="fa-regular fa-eye" id="icon-toggle-pwd"></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" id="btn-login-submit" class="w-full py-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-arrow-right-to-bracket"></i>
+            <span>Masuk ke SIM-PKL</span>
+          </button>
+        </form>
+
+        <!-- Divider -->
+        <div class="relative my-4">
+          <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
+          <div class="relative flex justify-center text-xs uppercase"><span class="bg-white px-2 text-slate-400 font-bold text-[10px]">Atau Masuk Cepat (Demo Akun)</span></div>
+        </div>
+
+        <!-- 1-Click Role Login Buttons -->
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <button type="button" onclick="quickLoginRole('mahasiswa')" class="p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/60 hover:bg-emerald-100 text-emerald-900 font-semibold text-left transition flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-emerald-700 text-white flex items-center justify-center text-xs font-bold shadow-sm">MA</div>
+            <div class="overflow-hidden">
+              <p class="font-bold truncate text-[11px]">Mahasiswa PKL</p>
+              <p class="text-[10px] text-emerald-700 truncate">Mohammad Asngad</p>
+            </div>
+          </button>
+
+          <button type="button" onclick="quickLoginRole('dpl')" class="p-2.5 rounded-xl border border-sky-200 bg-sky-50/60 hover:bg-sky-100 text-sky-900 font-semibold text-left transition flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-sky-700 text-white flex items-center justify-center text-xs font-bold shadow-sm">ES</div>
+            <div class="overflow-hidden">
+              <p class="font-bold truncate text-[11px]">Dosen DPL</p>
+              <p class="text-[10px] text-sky-700 truncate">Eka Susilowati, M.Sc.</p>
+            </div>
+          </button>
+
+          <button type="button" onclick="quickLoginRole('pembimbing_lapangan')" class="p-2.5 rounded-xl border border-amber-200 bg-amber-50/60 hover:bg-amber-100 text-amber-900 font-semibold text-left transition flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-amber-700 text-white flex items-center justify-center text-xs font-bold shadow-sm">AW</div>
+            <div class="overflow-hidden">
+              <p class="font-bold truncate text-[11px]">Pembimbing LPTNU</p>
+              <p class="text-[10px] text-amber-700 truncate">Agun Nurul W., S.Kom</p>
+            </div>
+          </button>
+
+          <button type="button" onclick="quickLoginRole('admin')" class="p-2.5 rounded-xl border border-purple-200 bg-purple-50/60 hover:bg-purple-100 text-purple-900 font-semibold text-left transition flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-purple-700 text-white flex items-center justify-center text-xs font-bold shadow-sm">AD</div>
+            <div class="overflow-hidden">
+              <p class="font-bold truncate text-[11px]">Admin Prodi</p>
+              <p class="text-[10px] text-purple-700 truncate">FMIKOM UNUGHA</p>
+            </div>
+          </button>
+        </div>
+
+        <!-- Footer Action Links: Reset Password & Daftar Disini -->
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+          <button type="button" onclick="openResetPasswordModal()" class="text-slate-500 hover:text-emerald-700 transition flex items-center gap-1.5 font-medium hover:underline">
+            <i class="fa-solid fa-key text-[10px] text-slate-400"></i>
+            <span>Reset Password</span>
+          </button>
+
+          <button type="button" onclick="openRegisterModal()" class="text-emerald-700 hover:text-emerald-800 transition flex items-center gap-1.5 font-bold hover:underline">
+            <span>Daftar disini</span>
+            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR NAVIGATION -->
+  <aside class="w-64 bg-slate-900 text-white flex flex-col flex-shrink-0 border-r border-slate-800 transition-all duration-300 z-30 select-none">
+    <!-- Brand / Logo Header -->
+    <div class="h-16 flex items-center px-4 bg-slate-950/80 border-b border-slate-800 gap-3">
+      <img src="assets/unugha_logo.png" alt="Logo UNUGHA" class="w-10 h-10 object-contain drop-shadow">
+      <div>
+        <h1 class="font-bold text-base tracking-wide text-white leading-tight">SIM-PKL UNUGHA</h1>
+        <p class="text-xs text-emerald-400 font-medium">LPTNU Cilacap • 2026/2027</p>
+      </div>
+    </div>
+
+    <!-- User Mini Profile -->
+    <div class="p-3 mx-3 my-3 bg-slate-800/60 rounded-xl border border-slate-700/50 space-y-2">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-emerald-600 flex items-center justify-center text-white font-bold text-sm shadow flex-shrink-0" id="side-user-avatar">
+          MA
+        </div>
+        <div class="overflow-hidden flex-1">
+          <p class="text-sm font-semibold text-white truncate" id="side-user-name">Mohammad Asngad</p>
+          <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30" id="side-user-role-badge">Mahasiswa PKL</span>
+        </div>
+      </div>
+      <div class="flex items-center justify-between pt-1.5 border-t border-slate-700/40 text-[11px] text-slate-400">
+        <span class="truncate" id="side-user-nim">NIM: 23EO10053</span>
+        <button onclick="logoutConfirm()" class="text-rose-400 hover:text-rose-300 transition flex items-center gap-1 font-semibold" title="Keluar dari akun">
+          <i class="fa-solid fa-power-off"></i> Keluar
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav class="flex-1 px-3 space-y-1.5 overflow-y-auto pt-2">
+      <button onclick="navigate('dashboard')" id="nav-dashboard" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+        <i class="fa-solid fa-chart-pie text-emerald-400 w-5"></i>
+        <span>Dashboard</span>
+      </button>
+
+      <button onclick="navigate('profile')" id="nav-profile" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+        <i class="fa-solid fa-id-card text-sky-400 w-5"></i>
+        <span>Profile Peserta & DPL</span>
+      </button>
+
+      <button onclick="navigate('laporan')" id="nav-laporan" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+        <i class="fa-solid fa-book-open text-amber-400 w-5"></i>
+        <span>Laporan PKL</span>
+      </button>
+
+      <button onclick="navigate('master')" id="nav-master" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+        <i class="fa-solid fa-database text-purple-400 w-5"></i>
+        <span>Master Data</span>
+      </button>
+    </nav>
+
+    <!-- Cloud Triple-Integration Status Footer -->
+    <div class="p-3 border-t border-slate-800 bg-slate-950/60 text-xs">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-slate-400 font-medium text-[11px]">Trilogi Cloud Status:</span>
+        <button onclick="openCloudIntegrationModal()" class="text-sky-400 hover:text-white transition" title="Buka Pusat Integrasi Cloud">
+          <i class="fa-solid fa-sliders"></i>
+        </button>
+      </div>
+      <div id="cloud-status-badge" class="px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700/80 text-slate-200 flex flex-col gap-1.5 cursor-pointer hover:border-sky-500 transition" onclick="openCloudIntegrationModal()">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-sky-400 text-[11px] flex items-center gap-1.5">
+            <i class="fa-solid fa-cloud"></i> 3 Cloud Active
+          </span>
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        </div>
+        <div class="flex items-center justify-between text-[10px] text-slate-400">
+          <span>▲ Vercel</span>
+          <span>🔥 Firebase</span>
+          <span>☁️ CF</span>
+        </div>
+      </div>
+      <p class="text-[10px] text-slate-400 mt-2 text-center">FMIKOM UNUGHA • Multi-Cloud</p>
+    </div>
+  </aside>
+
+  <!-- MAIN WRAPPER -->
+  <div class="flex-1 flex flex-col h-full overflow-hidden bg-slate-50">
+    
+    <!-- TOP HEADER BAR -->
+    <header class="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between z-20 flex-shrink-0">
+      <div class="flex items-center gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-800" id="page-title">Dashboard Utama</h2>
+          <p class="text-xs text-slate-500" id="page-subtitle">Ringkasan aktivitas PKL bidang Network Struktural</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <!-- DPL Pill Indicator -->
+        <div class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
+          <i class="fa-solid fa-user-tie text-emerald-600"></i>
+          <span>DPL: <strong>Ibu Eka Susilowati, S.Si, M.Sc.</strong></span>
+        </div>
+
+        <!-- 3 Cloud Sync Quick Action Button -->
+        <button onclick="openCloudIntegrationModal()" class="px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5" title="Integrasi Otomatis Cloudflare, Firebase, & Vercel">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <span class="hidden sm:inline">Sinkronisasi Cloud</span>
+        </button>
+
+        <!-- Quick Action Buttons -->
+        <button onclick="openAddHarianModal()" class="px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm transition flex items-center gap-2">
+          <i class="fa-solid fa-plus"></i>
+          <span>Input Harian</span>
+        </button>
+
+        <button onclick="printLaporanHarianPDF()" class="px-3 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5" title="Cetak Format PDF">
+          <i class="fa-solid fa-file-pdf"></i>
+          <span class="hidden sm:inline">Cetak PDF</span>
+        </button>
+
+        <!-- Active User Pill & Logout -->
+        <div class="flex items-center gap-2 pl-2 border-l border-slate-200">
+          <div class="w-8 h-8 rounded-full bg-emerald-700 text-white flex items-center justify-center font-bold text-xs shadow-sm flex-shrink-0" id="top-user-avatar">
+            MA
+          </div>
+          <div class="hidden md:block text-left leading-tight">
+            <p class="text-xs font-bold text-slate-800 truncate max-w-[130px]" id="top-user-name">Mohammad Asngad</p>
+            <span class="text-[10px] text-emerald-700 font-semibold" id="top-user-role">Mahasiswa PKL</span>
+          </div>
+          <button onclick="logoutConfirm()" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Logout / Keluar">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- SCROLLABLE CONTENT BODY -->
+    <main class="flex-1 overflow-y-auto p-6 space-y-6" id="main-content">
+
+      <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+      <section id="view-dashboard" class="view-panel space-y-6">
+        <!-- Banner Selamat Datang -->
+        <div class="rounded-2xl p-6 bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-800 text-white shadow-md relative overflow-hidden">
+          <div class="relative z-10 max-w-2xl">
+            <span class="px-3 py-1 rounded-full bg-emerald-600/60 text-xs font-semibold uppercase tracking-wider text-emerald-200 border border-emerald-400/30">Praktik Kerja Lapangan 2026/2027</span>
+            <h3 class="text-2xl font-bold mt-2">Selamat Datang di Sistem Monitoring PKL</h3>
+            <p class="text-emerald-100 text-sm mt-1 leading-relaxed">
+              Fokus Kajian: <strong>Network Struktural (Infrastruktur Jaringan & Structured Cabling)</strong> pada Lembaga Pendidikan Tinggi Nahdlatul Ulama (LPTNU) UNUGHA Cilacap.
+            </p>
+            <div class="mt-4 flex flex-wrap gap-4 text-xs font-medium">
+              <span class="flex items-center gap-1.5"><i class="fa-regular fa-calendar"></i> 23 Nov 2026 s.d. 23 Jan 2027</span>
+              <span class="flex items-center gap-1.5"><i class="fa-solid fa-graduation-cap"></i> FMIKOM UNUGHA</span>
+              <span class="flex items-center gap-1.5"><i class="fa-solid fa-chalkboard-user"></i> DPL: Eka Susilowati, S.Si, M.Sc.</span>
+            </div>
+          </div>
+          <div class="absolute right-6 -bottom-6 opacity-15 pointer-events-none">
+            <i class="fa-solid fa-network-wired text-9xl"></i>
+          </div>
+        </div>
+
+        <!-- 4 KPI Metrics Card -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-sm card-hover">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500 uppercase">Total Hari Praktik</span>
+              <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-calendar-check"></i>
+              </div>
+            </div>
+            <div class="mt-3">
+              <h4 class="text-2xl font-extrabold text-slate-800" id="dash-stat-days">54 Hari</h4>
+              <p class="text-xs text-slate-500 mt-1">9 Minggu Kalender Aktif</p>
+            </div>
+            <div class="w-full bg-slate-100 h-1.5 rounded-full mt-3 overflow-hidden">
+              <div class="bg-emerald-600 h-1.5 rounded-full" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-sm card-hover">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500 uppercase">Laporan Harian</span>
+              <div class="w-10 h-10 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-clipboard-list"></i>
+              </div>
+            </div>
+            <div class="mt-3">
+              <h4 class="text-2xl font-extrabold text-slate-800" id="dash-stat-harian">54 / 54</h4>
+              <p class="text-xs text-emerald-600 font-semibold mt-1"><i class="fa-solid fa-check"></i> 100% Terjadwal Lengkap</p>
+            </div>
+            <div class="w-full bg-slate-100 h-1.5 rounded-full mt-3 overflow-hidden">
+              <div class="bg-sky-600 h-1.5 rounded-full" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-sm card-hover">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500 uppercase">Rekap Mingguan</span>
+              <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-calendar-days"></i>
+              </div>
+            </div>
+            <div class="mt-3">
+              <h4 class="text-2xl font-extrabold text-slate-800" id="dash-stat-mingguan">9 Minggu</h4>
+              <p class="text-xs text-slate-500 mt-1">Monitoring & Evaluasi DPL</p>
+            </div>
+            <div class="w-full bg-slate-100 h-1.5 rounded-full mt-3 overflow-hidden">
+              <div class="bg-amber-500 h-1.5 rounded-full" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-sm card-hover">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500 uppercase">Laporan Akhir</span>
+              <div class="w-10 h-10 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-file-contract"></i>
+              </div>
+            </div>
+            <div class="mt-3">
+              <h4 class="text-2xl font-extrabold text-slate-800">Bab I - V</h4>
+              <p class="text-xs text-emerald-600 font-semibold mt-1"><i class="fa-solid fa-circle-check"></i> Siap Sidang PKL</p>
+            </div>
+            <div class="w-full bg-slate-100 h-1.5 rounded-full mt-3 overflow-hidden">
+              <div class="bg-purple-600 h-1.5 rounded-full" style="width: 95%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts & Activity Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white p-5 rounded-xl border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h4 class="font-bold text-slate-800">Distribusi Beban Kerja & Praktik Mingguan</h4>
+                <p class="text-xs text-slate-500">Estimasi jam praktik & capaian per minggu (M1 s.d. M9)</p>
+              </div>
+              <span class="px-2.5 py-1 rounded bg-slate-100 text-slate-600 text-xs font-medium">Network Struktural</span>
+            </div>
+            <div class="h-64">
+              <canvas id="weeklyChart"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+            <div>
+              <h4 class="font-bold text-slate-800 mb-1">Status Verifikasi DPL</h4>
+              <p class="text-xs text-slate-500 mb-4">Pemantauan oleh Ibu Eka Susilowati, S.Si, M.Sc.</p>
+              <div class="h-44 flex items-center justify-center">
+                <canvas id="statusDonutChart"></canvas>
+              </div>
+            </div>
+            <div class="p-3 bg-emerald-50/70 rounded-lg border border-emerald-200/60 text-xs text-emerald-900 mt-4">
+              <p class="font-semibold flex items-center gap-1.5">
+                <i class="fa-solid fa-circle-info text-emerald-600"></i> Catatan Monitoring Terakhir:
+              </p>
+              <p class="mt-1 text-slate-700 italic">"Seluruh target fisik terstruktur (cabling, rack server, VLAN) terselesaikan dengan baik."</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activities Table Preview -->
+        <div class="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h4 class="font-bold text-slate-800">Daftar Aktivitas Praktik Terbaru</h4>
+              <p class="text-xs text-slate-500">5 entri laporan harian dengan dokumentasi media</p>
+            </div>
+            <button onclick="navigate('laporan', 'harian')" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800">Lihat Semua 54 Hari →</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-600 uppercase font-semibold border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-3">Hari & Tanggal</th>
+                  <th class="px-4 py-3">Minggu</th>
+                  <th class="px-4 py-3">Rencana / Aktivitas Pekerjaan</th>
+                  <th class="px-4 py-3">Progres Luaran (Output)</th>
+                  <th class="px-3 py-3 text-center">Media</th>
+                  <th class="px-4 py-3 text-center">Status DPL</th>
+                </tr>
+              </thead>
+              <tbody id="dash-recent-tbody" class="divide-y divide-slate-100 text-slate-700">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: PROFILE ==================== -->
+      <section id="view-profile" class="view-panel space-y-6 hidden">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-xl font-bold text-slate-800">Profil Peserta, DPL & Instansi PKL</h3>
+            <p class="text-xs text-slate-500">Informasi resmi identitas akademik dan kelembagaan PKL</p>
+          </div>
+          <button onclick="openEditProfileModal()" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm transition flex items-center gap-2">
+            <i class="fa-solid fa-pen-to-square"></i>
+            <span>Edit Profil</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm text-center">
+            <div class="w-24 h-24 mx-auto rounded-full bg-gradient-to-tr from-emerald-700 to-teal-500 text-white flex items-center justify-center text-3xl font-extrabold shadow-md mb-4">
+              MA
+            </div>
+            <h4 class="text-lg font-bold text-slate-800" id="prof-nama">Mohammad Asngad</h4>
+            <p class="text-xs text-emerald-700 font-semibold" id="prof-nim">NIM: 23EO10053</p>
+            <p class="text-xs text-slate-500 mt-1" id="prof-prodi">S1 Informatika • FMIKOM</p>
+            <p class="text-xs text-slate-500" id="prof-kampus">Universitas Nahdlatul Ulama Al Ghazali Cilacap</p>
+
+            <div class="border-t border-slate-100 mt-5 pt-4 text-left space-y-2.5 text-xs text-slate-600">
+              <div class="flex justify-between">
+                <span class="text-slate-400">Tempat, Tgl Lahir:</span>
+                <span class="font-medium text-slate-800" id="prof-ttl">Cilacap, 28-08-1979</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Kontak / WA:</span>
+                <span class="font-medium text-slate-800" id="prof-kontak">089670924182</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Email:</span>
+                <span class="font-medium text-slate-800" id="prof-email">asngdunugha@gmail.com</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Periode PKL:</span>
+                <span class="font-medium text-emerald-700">23 Nov 2026 s.d. 23 Jan 2027</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
+                <div class="w-12 h-12 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-xl">
+                  <i class="fa-solid fa-chalkboard-user"></i>
+                </div>
+                <div>
+                  <span class="text-[10px] font-bold text-sky-600 uppercase tracking-wider">Dosen Pembimbing Lapangan</span>
+                  <h4 class="font-bold text-slate-800 text-sm" id="prof-dpl-nama">Eka Susilowati, S.Si, M.Sc.</h4>
+                  <p class="text-xs text-slate-500">FMIKOM UNUGHA Cilacap</p>
+                </div>
+              </div>
+
+              <div class="mt-4 space-y-3 text-xs">
+                <div>
+                  <span class="text-slate-400 block">Tugas Pembimbing:</span>
+                  <p class="text-slate-700 mt-0.5">Memvalidasi logbook harian, mengevaluasi rekap mingguan, serta memberikan bimbingan teknis dan metodologis naskah laporan PKL.</p>
+                </div>
+                <div>
+                  <span class="text-slate-400 block">Jadwal Monitoring:</span>
+                  <p class="text-slate-700 font-medium">Setiap Sabtu / Akhir Pekan (Evaluasi Mingguan M1 s.d. M9)</p>
+                </div>
+                <div>
+                  <span class="text-slate-400 block">Status Bimbingan:</span>
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold text-[11px]">Aktif Memonitor</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+              <span>Program Studi Informatika</span>
+              <span class="text-emerald-700 font-semibold">FMIKOM UNUGHA</span>
+            </div>
+          </div>
+
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
+                <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+                  <i class="fa-solid fa-building-columns"></i>
+                </div>
+                <div>
+                  <span class="text-[10px] font-bold text-amber-600 uppercase tracking-wider">Instansi Tempat PKL</span>
+                  <h4 class="font-bold text-slate-800 text-sm">LPTNU UNUGHA Cilacap</h4>
+                  <p class="text-xs text-slate-500">Unit Pengelola Teknologi Informasi</p>
+                </div>
+              </div>
+
+              <div class="mt-4 space-y-3 text-xs">
+                <div>
+                  <span class="text-slate-400 block">Pembimbing Lapangan:</span>
+                  <p class="text-slate-800 font-bold" id="prof-pl-nama">Agun Nurul Widiantoro, S.Kom</p>
+                  <p class="text-slate-500">Kepala Bagian / Manager LPTNU</p>
+                </div>
+                <div>
+                  <span class="text-slate-400 block">Alamat Kampus:</span>
+                  <p class="text-slate-700">Jl. Kemerdekaan Barat No. 17, Kesugihan, Cilacap, Jawa Tengah</p>
+                </div>
+                <div>
+                  <span class="text-slate-400 block">Fokus Keilmuan:</span>
+                  <p class="text-emerald-800 font-semibold">Network Struktural (Cabling, Rack, VLAN)</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+              <span>Evaluasi Lapangan:</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold">A (Sangat Baik)</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: LAPORAN (HARIAN, MINGGUAN, AKHIR) ==================== -->
+      <section id="view-laporan" class="view-panel space-y-4 hidden">
+        <!-- Sub-tabs bar -->
+        <div class="flex flex-wrap items-center justify-between border-b border-slate-200 pb-2 gap-2">
+          <div class="flex gap-2 text-sm font-medium">
+            <button onclick="switchLaporanTab('harian')" id="subtab-harian" class="tab-btn active px-4 py-2 rounded-t-lg transition flex items-center gap-2">
+              <i class="fa-solid fa-calendar-day"></i>
+              <span>Laporan Harian (54 Hari)</span>
+            </button>
+            <button onclick="switchLaporanTab('mingguan')" id="subtab-mingguan" class="tab-btn px-4 py-2 rounded-t-lg transition flex items-center gap-2 text-slate-500 hover:text-slate-800">
+              <i class="fa-solid fa-calendar-week"></i>
+              <span>Laporan Mingguan (M1 - M9)</span>
+            </button>
+            <button onclick="switchLaporanTab('akhir')" id="subtab-akhir" class="tab-btn px-4 py-2 rounded-t-lg transition flex items-center gap-2 text-slate-500 hover:text-slate-800">
+              <i class="fa-solid fa-file-circle-check"></i>
+              <span>Laporan Akhir (Bab I - V)</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <!-- Cetak PDF Button -->
+            <button onclick="printCurrentLaporanPDF()" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5" title="Export Laporan ke PDF Resmi">
+              <i class="fa-solid fa-file-pdf"></i>
+              <span>Cetak PDF Resmi</span>
+            </button>
+            <button onclick="exportHarianToCSV()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-file-excel text-emerald-600"></i>
+              <span>Export CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB CONTENT 1: LAPORAN HARIAN -->
+        <div id="tab-content-harian" class="space-y-4">
+          <!-- Filter & Search Bar -->
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-3 flex-1">
+              <div class="relative min-w-[200px]">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+                <input type="text" id="search-harian" oninput="renderHarianTable()" placeholder="Cari kegiatan, tanggal, input, luaran..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-none focus:border-emerald-600">
+              </div>
+
+              <select id="filter-minggu" onchange="renderHarianTable()" class="text-xs rounded-lg border border-slate-200 px-3 py-1.5 bg-white text-slate-700 focus:outline-none focus:border-emerald-600">
+                <option value="all">Semua Minggu (M1 - M9)</option>
+                <option value="Minggu 1">Minggu 1 (23 - 28 Nov 2026)</option>
+                <option value="Minggu 2">Minggu 2 (30 Nov - 5 Des 2026)</option>
+                <option value="Minggu 3">Minggu 3 (7 - 12 Des 2026)</option>
+                <option value="Minggu 4">Minggu 4 (14 - 19 Des 2026)</option>
+                <option value="Minggu 5">Minggu 5 (21 - 26 Des 2026)</option>
+                <option value="Minggu 6">Minggu 6 (28 Des - 2 Jan 2027)</option>
+                <option value="Minggu 7">Minggu 7 (4 - 9 Jan 2027)</option>
+                <option value="Minggu 8">Minggu 8 (11 - 16 Jan 2027)</option>
+                <option value="Minggu 9">Minggu 9 (18 - 23 Jan 2027)</option>
+              </select>
+
+              <select id="filter-status" onchange="renderHarianTable()" class="text-xs rounded-lg border border-slate-200 px-3 py-1.5 bg-white text-slate-700 focus:outline-none focus:border-emerald-600">
+                <option value="all">Semua Status</option>
+                <option value="Disetujui">Disetujui</option>
+                <option value="Diajukan">Diajukan</option>
+                <option value="Pending">Pending Review</option>
+                <option value="Revisi">Perlu Revisi</option>
+              </select>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-500 font-medium" id="count-harian-text">Menampilkan 54 kegiatan</span>
+              <button onclick="printLaporanHarianPDF()" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 text-xs font-semibold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-file-pdf"></i>
+                <span>PDF Harian</span>
+              </button>
+              <button onclick="openAddHarianModal()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-plus"></i>
+                <span>Tambah Hari Baru</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Daily Table with Media Column -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto max-h-[600px] overflow-y-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-100 text-slate-700 uppercase font-semibold border-b border-slate-200 sticky top-0 z-10">
+                  <tr>
+                    <th class="px-3 py-2.5 text-center w-12">No</th>
+                    <th class="px-3 py-2.5 w-24">Minggu</th>
+                    <th class="px-3 py-2.5 w-32">Hari & Tanggal</th>
+                    <th class="px-4 py-2.5 min-w-[240px]">Rencana / Aktivitas Kerja Praktik</th>
+                    <th class="px-4 py-2.5 min-w-[190px]">Progres Input (Alat/Bahan/Data)</th>
+                    <th class="px-4 py-2.5 min-w-[190px]">Progres Luaran (Output Fisik/Konfig)</th>
+                    <th class="px-3 py-2.5 text-center w-28">Media Dokumentasi</th>
+                    <th class="px-4 py-2.5 min-w-[180px]">Catatan DPL (Ibu Eka Susilowati)</th>
+                    <th class="px-3 py-2.5 text-center w-20">Status</th>
+                    <th class="px-3 py-2.5 text-center w-20">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="table-harian-body" class="divide-y divide-slate-100 text-slate-700">
+                  <!-- Dynamically rendered -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB CONTENT 2: LAPORAN MINGGUAN -->
+        <div id="tab-content-mingguan" class="space-y-4 hidden">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex flex-wrap items-center justify-between text-xs text-emerald-900 gap-3">
+            <div>
+              <p class="font-bold">Format Rekapitulasi Mingguan untuk DPL (Ibu Eka Susilowati, S.Si, M.Sc.)</p>
+              <p class="text-slate-600 mt-0.5">Lengkap dengan bukti dokumentasi foto/video kegiatan serta pengesahan nilai mingguan.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="printLaporanMingguanPDF()" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold transition flex items-center gap-1.5 shadow-sm">
+                <i class="fa-solid fa-file-pdf"></i>
+                <span>Cetak Seluruh Rekap (PDF)</span>
+              </button>
+              <span class="px-3 py-1 rounded-full bg-emerald-200 text-emerald-800 font-bold">9 Minggu Terjadwal</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="cards-mingguan-container">
+            <!-- Dynamically populated 9 cards with media & print buttons -->
+          </div>
+        </div>
+
+        <!-- TAB CONTENT 3: LAPORAN AKHIR -->
+        <div id="tab-content-akhir" class="space-y-6 hidden">
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+            <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-bold uppercase">Dokumen Laporan Akhir PKL</span>
+            <h3 class="text-lg font-bold text-slate-800 mt-2" id="akhir-judul">OPTIMALISASI DAN MANAJEMEN INFRASTRUKTUR JARINGAN STRUKTURAL PADA LPTNU UNUGHA</h3>
+            <p class="text-xs text-slate-500 mt-1">Diajukan sebagai syarat kelulusan mata kuliah Praktik Kerja Lapangan (FMIKOM UNUGHA)</p>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-5 pt-4 border-t border-slate-100 text-xs">
+              <div>
+                <span class="text-slate-400 block">Status Dokumen:</span>
+                <span class="font-bold text-emerald-700" id="akhir-status">Tahap Finalisasi (95%)</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block">Nilai Lapangan (LPTNU):</span>
+                <span class="font-bold text-slate-800" id="akhir-nilai-instansi">A (92)</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block">Dosen Pembimbing (DPL):</span>
+                <span class="font-bold text-slate-800">Eka Susilowati, S.Si, M.Sc.</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block">Aksi Dokumen:</span>
+                <button onclick="downloadProposalWord()" class="text-emerald-700 hover:underline font-semibold flex items-center gap-1">
+                  <i class="fa-solid fa-file-word"></i> Buka File Word
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <h4 class="font-bold text-slate-800 text-sm">Sistematika Naskah Laporan Akhir PKL</h4>
+            <div class="space-y-3" id="akhir-bab-list">
+              <!-- Dynamically populated Bab 1 - 5 -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: MASTER DATA ==================== -->
+      <section id="view-master" class="view-panel space-y-4 hidden">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+          <div>
+            <h3 class="text-xl font-bold text-slate-800">Master Data Sistem PKL</h3>
+            <p class="text-xs text-slate-500">Kelola master data mahasiswa, pembimbing, kompetensi, dan periode PKL</p>
+          </div>
+          <button onclick="openAddMasterModal()" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm transition flex items-center gap-2">
+            <i class="fa-solid fa-plus"></i>
+            <span>Tambah Data Master</span>
+          </button>
+        </div>
+
+        <div class="flex gap-2 text-xs font-semibold">
+          <button onclick="switchMasterTab('dpl')" id="mastertab-dpl" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white transition">DPL & Pembimbing</button>
+          <button onclick="switchMasterTab('fokus')" id="mastertab-fokus" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Kompetensi Network</button>
+          <button onclick="switchMasterTab('periode')" id="mastertab-periode" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Periode Minggu (M1-M9)</button>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs" id="master-table">
+              <thead class="bg-slate-100 text-slate-700 uppercase font-semibold border-b border-slate-200" id="master-thead">
+              </thead>
+              <tbody id="master-tbody" class="divide-y divide-slate-100 text-slate-700">
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: TAMBAH / EDIT LAPORAN HARIAN ==================== -->
+  <div id="modal-harian" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h4 class="font-bold text-slate-800 text-base" id="modal-harian-title">Input Laporan Kegiatan Harian</h4>
+        <button onclick="closeModal('modal-harian')" class="text-slate-400 hover:text-slate-600">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form id="form-harian" onsubmit="saveHarianForm(event)" class="space-y-3.5 text-xs">
+        <input type="hidden" id="form-harian-id">
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">Minggu Ke-</label>
+            <select id="form-harian-minggu" class="w-full rounded-lg border border-slate-200 p-2 focus:outline-none focus:border-emerald-600 bg-white" required>
+              <option value="Minggu 1">Minggu 1 (23 - 28 Nov 2026)</option>
+              <option value="Minggu 2">Minggu 2 (30 Nov - 5 Des 2026)</option>
+              <option value="Minggu 3">Minggu 3 (7 - 12 Des 2026)</option>
+              <option value="Minggu 4">Minggu 4 (14 - 19 Des 2026)</option>
+              <option value="Minggu 5">Minggu 5 (21 - 26 Des 2026)</option>
+              <option value="Minggu 6">Minggu 6 (28 Des - 2 Jan 2027)</option>
+              <option value="Minggu 7">Minggu 7 (4 - 9 Jan 2027)</option>
+              <option value="Minggu 8">Minggu 8 (11 - 16 Jan 2027)</option>
+              <option value="Minggu 9">Minggu 9 (18 - 23 Jan 2027)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">Hari & Tanggal</label>
+            <input type="text" id="form-harian-tanggal" placeholder="Contoh: Senin, 23 Nov 2026" class="w-full rounded-lg border border-slate-200 p-2 focus:outline-none focus:border-emerald-600" required>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-slate-600 font-semibold mb-1">Rencana / Aktivitas Kerja Praktik</label>
+          <textarea id="form-harian-kegiatan" rows="2" placeholder="Uraikan pekerjaan teknis yang dikerjakan hari ini..." class="w-full rounded-lg border border-slate-200 p-2 focus:outline-none focus:border-emerald-600" required></textarea>
+        </div>
+
+        <div>
+          <label class="block text-slate-600 font-semibold mb-1">Progres Input (Bahan / Alat / Data)</label>
+          <textarea id="form-harian-input" rows="2" placeholder="Sebutkan alat ukur, kabel, router, dokumen yang digunakan..." class="w-full rounded-lg border border-slate-200 p-2 focus:outline-none focus:border-emerald-600" required></textarea>
+        </div>
+
+        <div>
+          <label class="block text-slate-600 font-semibold mb-1">Progres Luaran (Output Fisik / Konfigurasi / Dokumen)</label>
+          <textarea id="form-harian-luaran" rows="2" placeholder="Sebutkan hasil konkret fisik/logis (misal: 8 titik kabel terpasang, VLAN aktif)..." class="w-full rounded-lg border border-slate-200 p-2 focus:outline-none focus:border-emerald-600" required></textarea>
+        </div>
+
+        <!-- MEDIA ATTACHMENT SECTION (GAMBAR & VIDEO) -->
+        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
+          <p class="font-bold text-slate-700 flex items-center gap-1.5">
+            <i class="fa-solid fa-camera text-emerald-600"></i>
+            <span>Lampiran Media Dokumentasi (Foto & Video)</span>
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Gambar Section -->
+            <div>
+              <label class="block text-slate-600 font-semibold mb-1">Foto Kegiatan (File / URL)</label>
+              <input type="file" id="form-harian-file-foto" accept="image/*" onchange="handleFotoFileSelect(this)" class="w-full text-xs text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 mb-1.5">
+              <input type="text" id="form-harian-gambar" placeholder="Atau tempel URL gambar (https://...)" class="w-full rounded-lg border border-slate-200 p-1.5 focus:outline-none focus:border-emerald-600">
+              
+              <!-- Preview Foto -->
+              <div id="preview-foto-container" class="mt-2 hidden flex items-center gap-2">
+                <img id="preview-foto-img" src="" class="w-12 h-12 rounded object-cover border border-slate-300">
+                <button type="button" onclick="clearFotoPreview()" class="text-rose-600 hover:underline text-[11px]"><i class="fa-solid fa-trash"></i> Hapus Foto</button>
+              </div>
+            </div>
+
+            <!-- Video Section -->
+            <div>
+              <label class="block text-slate-600 font-semibold mb-1">Video Kegiatan (URL / Link)</label>
+              <input type="text" id="form-harian-video" placeholder="Link video (YouTube / MP4 / Google Drive)" class="w-full rounded-lg border border-slate-200 p-1.5 focus:outline-none focus:border-emerald-600">
+              <p class="text-[10px] text-slate-400 mt-1">Dukung tautan langsung MP4, WebM, atau YouTube.</p>
+              
+              <div id="preview-video-container" class="mt-2 hidden">
+                <span class="px-2 py-1 rounded bg-rose-100 text-rose-700 text-[10px] font-semibold flex items-center gap-1 w-max">
+                  <i class="fa-solid fa-video"></i> Video Terlampir
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-slate-600 font-semibold mb-1">Catatan & Penilaian DPL (Ibu Eka Susilowati, S.Si, M.Sc.)</label>
+          <input type="text" id="form-harian-catatan" placeholder="Catatan evaluasi pembimbing..." class="w-full rounded-lg border border-slate-200 p-2 focus:outline-none focus:border-emerald-600">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">Status Laporan</label>
+            <select id="form-harian-status" onchange="onStatusHarianChange(this.value)" class="w-full rounded-lg border border-slate-200 p-2 focus:outline-none focus:border-emerald-600 bg-white">
+              <option value="Disetujui">Disetujui</option>
+              <option value="Diajukan">Diajukan</option>
+              <option value="Pending">Pending Review</option>
+              <option value="Revisi">Perlu Revisi</option>
+            </select>
+          </div>
+          <div class="flex items-center pt-5">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" id="form-harian-paraf" class="rounded text-emerald-600">
+              <span class="font-medium text-slate-700">Tervalidasi / Paraf DPL</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modal-harian')" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold">Simpan Data</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EDIT REKAP MINGGUAN ==================== -->
+  <div id="modal-mingguan" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h4 class="font-bold text-slate-800 text-base" id="modal-mingguan-title">Edit Evaluasi Rekap Mingguan</h4>
+        <button onclick="closeModal('modal-mingguan')" class="text-slate-400 hover:text-slate-600">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form id="form-mingguan" onsubmit="saveMingguanForm(event)" class="space-y-3.5 text-xs">
+        <input type="hidden" id="form-mingguan-id">
+
+        <div>
+          <label class="block text-slate-600 font-semibold mb-1">Tema / Fokus Mingguan</label>
+          <input type="text" id="form-mingguan-tema" class="w-full rounded-lg border border-slate-200 p-2 font-medium" required>
+        </div>
+
+        <div>
+          <label class="block text-slate-600 font-semibold mb-1">Rekapitulasi Luaran Pokok</label>
+          <textarea id="form-mingguan-luaran" rows="3" class="w-full rounded-lg border border-slate-200 p-2" required></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">URL Foto Bukti Mingguan</label>
+            <input type="text" id="form-mingguan-gambar" placeholder="https://..." class="w-full rounded-lg border border-slate-200 p-2">
+          </div>
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">URL Video Dokumentasi</label>
+            <input type="text" id="form-mingguan-video" placeholder="Link video..." class="w-full rounded-lg border border-slate-200 p-2">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-slate-600 font-semibold mb-1">Catatan & Masukan DPL (Ibu Eka Susilowati, S.Si, M.Sc.)</label>
+          <textarea id="form-mingguan-catatan" rows="2" class="w-full rounded-lg border border-slate-200 p-2"></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">Penilaian DPL</label>
+            <select id="form-mingguan-nilai" class="w-full rounded-lg border border-slate-200 p-2 bg-white">
+              <option value="A (Sangat Baik)">A (Sangat Baik)</option>
+              <option value="B (Baik)">B (Baik)</option>
+              <option value="Revisi">Revisi</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">Status Persetujuan</label>
+            <select id="form-mingguan-status" class="w-full rounded-lg border border-slate-200 p-2 bg-white">
+              <option value="Disetujui DPL">Disetujui DPL</option>
+              <option value="Diajukan">Diajukan</option>
+              <option value="Menunggu Review">Menunggu Review</option>
+              <option value="Perlu Revisi">Perlu Revisi</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modal-mingguan')" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold">Simpan Rekap</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: MEDIA VIEWER (LIGHTBOX / PLAYER) ==================== -->
+  <div id="modal-media-viewer" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
+    <div class="bg-slate-950/90 rounded-2xl max-w-3xl w-full p-4 shadow-2xl relative flex flex-col items-center">
+      <button onclick="closeModal('modal-media-viewer')" class="absolute top-3 right-4 text-white/70 hover:text-white text-xl z-20">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <h4 class="text-white font-semibold text-sm mb-3 self-start" id="media-viewer-title">Dokumentasi Praktik PKL</h4>
+
+      <!-- Image Display Container -->
+      <div id="media-viewer-img-container" class="w-full max-h-[75vh] flex items-center justify-center overflow-hidden rounded-xl bg-black hidden">
+        <img id="media-viewer-img" src="" alt="Dokumentasi PKL" class="max-h-[75vh] max-w-full object-contain">
+      </div>
+
+      <!-- Video Display Container -->
+      <div id="media-viewer-video-container" class="w-full max-h-[75vh] flex items-center justify-center overflow-hidden rounded-xl bg-black hidden">
+        <video id="media-viewer-video" controls class="max-h-[70vh] max-w-full rounded-lg">
+          <source src="" type="video/mp4">
+          Browser Anda tidak mendukung pemutar video HTML5.
+        </video>
+        <iframe id="media-viewer-iframe" class="w-full h-96 rounded-lg hidden" frameborder="0" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EDIT PROFILE ==================== -->
+  <div id="modal-profile" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h4 class="font-bold text-slate-800 text-base">Edit Profil & Pembimbing PKL</h4>
+        <button onclick="closeModal('modal-profile')" class="text-slate-400 hover:text-slate-600">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form id="form-profile" onsubmit="saveProfileForm(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-600 font-semibold mb-1">Nama Mahasiswa</label>
+          <input type="text" id="prof-input-nama" class="w-full rounded-lg border border-slate-200 p-2" required>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">NIM</label>
+            <input type="text" id="prof-input-nim" class="w-full rounded-lg border border-slate-200 p-2" required>
+          </div>
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">Kontak WhatsApp</label>
+            <input type="text" id="prof-input-kontak" class="w-full rounded-lg border border-slate-200 p-2" required>
+          </div>
+        </div>
+        <div>
+          <label class="block text-slate-600 font-semibold mb-1">Email</label>
+          <input type="email" id="prof-input-email" class="w-full rounded-lg border border-slate-200 p-2" required>
+        </div>
+        <div>
+          <label class="block text-slate-600 font-semibold mb-1">Dosen Pembimbing Lapangan (DPL)</label>
+          <input type="text" id="prof-input-dpl" class="w-full rounded-lg border border-slate-200 p-2 font-semibold text-emerald-800" required>
+        </div>
+        <div>
+          <label class="block text-slate-600 font-semibold mb-1">Pembimbing Lapangan (LPTNU)</label>
+          <input type="text" id="prof-input-pl" class="w-full rounded-lg border border-slate-200 p-2" required>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modal-profile')" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: TRI-CLOUD INTEGRATION & SYNC ==================== -->
+  <div id="modal-cloud-integration" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-sky-500 text-white flex items-center justify-center text-lg shadow-sm">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-800 text-base">Pusat Integrasi & Otomasi 3 Cloud</h4>
+            <p class="text-xs text-slate-500">Cloudflare Pages • Google Firebase • Vercel Serverless</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-cloud-integration')" class="text-slate-400 hover:text-slate-600">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- 3 Status Grid Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <!-- Vercel Card -->
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-xs text-slate-700 flex items-center gap-1.5">
+              <i class="fa-solid fa-play text-black text-[10px] transform -rotate-90"></i> Vercel
+            </span>
+            <span id="badge-status-vercel" class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">Ready</span>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-tight">Serverless Express backend, API routing & production runtime.</p>
+          <div class="pt-1 text-[10px] text-slate-600 font-mono" id="info-status-vercel">Status: Standby / Ready</div>
+        </div>
+
+        <!-- Firebase Card -->
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-amber-50/40 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-xs text-amber-800 flex items-center gap-1.5">
+              <i class="fa-solid fa-fire text-amber-500"></i> Firebase
+            </span>
+            <span id="badge-status-firebase" class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">Hybrid</span>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-tight">Cloud Firestore Realtime DB & Google CDN Hosting.</p>
+          <div class="pt-1 text-[10px] text-slate-600 font-mono truncate" id="info-status-firebase">Storage: Hybrid Local</div>
+        </div>
+
+        <!-- Cloudflare Card -->
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-orange-50/30 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-xs text-orange-800 flex items-center gap-1.5">
+              <i class="fa-solid fa-cloud text-orange-500"></i> Cloudflare
+            </span>
+            <span id="badge-status-cloudflare" class="px-2 py-0.5 rounded text-[10px] font-bold bg-orange-100 text-orange-800">Configured</span>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-tight">Pages Edge CDN, otomatis SSL HTTPS, & proteksi DDoS.</p>
+          <div class="pt-1 text-[10px] text-slate-600 font-mono" id="info-status-cloudflare">Pages: sim-pkl-unugha</div>
+        </div>
+      </div>
+
+      <!-- 1-Click Automated Sync Box -->
+      <div class="p-4 rounded-xl bg-gradient-to-r from-sky-900 to-indigo-900 text-white space-y-3 shadow-md">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <h5 class="font-bold text-sm text-sky-200 flex items-center gap-2">
+              <i class="fa-solid fa-bolt-lightning text-amber-400"></i> Sinkronisasi Otomatis 1-Klik ke Firestore
+            </h5>
+            <p class="text-xs text-slate-200 mt-1 leading-relaxed">
+              Kirim seluruh 54 data jurnal harian, 9 minggu rekap, master data, dan profil Mahasiswa/DPL ke Cloud Firestore Google.
+            </p>
+          </div>
+          <button id="btn-sync-cloud" onclick="triggerCloudSync()" class="px-4 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs shadow-md transition flex items-center gap-2 whitespace-nowrap">
+            <i class="fa-solid fa-arrows-rotate" id="icon-sync-spin"></i>
+            <span>Sinkronkan Sekarang</span>
+          </button>
+        </div>
+
+        <div id="sync-result-box" class="hidden p-2.5 rounded-lg bg-black/30 border border-white/10 text-xs font-mono text-emerald-300">
+          <!-- Live result text -->
+        </div>
+      </div>
+
+      <!-- Terminal Command Snippet Box -->
+      <div class="p-3.5 bg-slate-900 rounded-xl text-slate-200 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold text-slate-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-terminal text-emerald-400"></i> Perintah Otomasi Terminal (Deploy Semua Cloud Sekaligus):
+          </span>
+          <span class="text-[10px] text-slate-400">PowerShell / Command Prompt</span>
+        </div>
+        <div class="p-2 rounded bg-slate-950 font-mono text-xs text-emerald-400 flex items-center justify-between overflow-x-auto">
+          <code>npm run deploy:all &nbsp;&nbsp;<span class="text-slate-500">atau</span>&nbsp;&nbsp; .\deploy-all.ps1</code>
+          <button onclick="copyDeployCommand()" class="text-slate-400 hover:text-white ml-2 text-xs" title="Salin Perintah">
+            <i class="fa-regular fa-copy"></i>
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-400">
+          Perintah di atas secara otomatis memeriksa dependensi, menyinkronkan data, dan mem-push aplikasi ke Vercel, Firebase, serta Cloudflare Pages dalam satu eksekusi.
+        </p>
+      </div>
+
+      <!-- Quick Settings Form -->
+      <div class="space-y-2 text-xs pt-1 border-t border-slate-100">
+        <label class="block text-slate-600 font-semibold">Firebase Project ID (dari file .env / Firebase Console)</label>
+        <div class="flex gap-2">
+          <input type="text" id="fb-project-id" placeholder="misal: pkl-unugha-2026" class="flex-1 rounded-lg border border-slate-200 p-2 text-xs">
+          <button onclick="saveFirebaseSettings()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs">
+            Simpan ID
+          </button>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button onclick="closeModal('modal-cloud-integration')" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DAFTAR AKUN BARU ==================== -->
+  <div id="modal-register" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-700 text-white flex items-center justify-center text-sm font-bold shadow-sm">
+            <i class="fa-solid fa-user-plus"></i>
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-800 text-base">Pendaftaran Akun Mahasiswa PKL</h4>
+            <p class="text-xs text-slate-500">Lembaga Pendidikan Tinggi Nahdlatul Ulama (LPTNU) UNUGHA</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-register')" class="text-slate-400 hover:text-slate-600">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form id="form-register" onsubmit="handleRegisterSubmit(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-700 font-semibold mb-1">Nama Lengkap Mahasiswa</label>
+          <input type="text" id="reg-nama" placeholder="Contoh: Mohammad Asngad" required class="w-full rounded-lg border border-slate-300 p-2.5 focus:outline-none focus:border-emerald-600">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-700 font-semibold mb-1">NIM (Nomor Induk Mahasiswa)</label>
+            <input type="text" id="reg-nim" placeholder="Contoh: 23EO10053" required class="w-full rounded-lg border border-slate-300 p-2.5 focus:outline-none focus:border-emerald-600 font-mono font-bold">
+          </div>
+          <div>
+            <label class="block text-slate-700 font-semibold mb-1">Program Studi</label>
+            <input type="text" id="reg-prodi" value="S1 Informatika (FMIKOM)" readonly class="w-full rounded-lg border border-slate-200 bg-slate-50 p-2.5 font-medium text-slate-600">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-700 font-semibold mb-1">Email Mahasiswa</label>
+            <input type="email" id="reg-email" placeholder="nama@unugha.ac.id" required class="w-full rounded-lg border border-slate-300 p-2.5 focus:outline-none focus:border-emerald-600">
+          </div>
+          <div>
+            <label class="block text-slate-700 font-semibold mb-1">Kontak WhatsApp</label>
+            <input type="text" id="reg-kontak" placeholder="08xxxxxxxxxx" required class="w-full rounded-lg border border-slate-300 p-2.5 focus:outline-none focus:border-emerald-600">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-slate-700 font-semibold mb-1">Dosen Pembimbing Lapangan (DPL)</label>
+          <input type="text" id="reg-dpl" value="Eka Susilowati, S.Si, M.Sc." required class="w-full rounded-lg border border-slate-300 p-2.5 focus:outline-none focus:border-emerald-600 font-semibold text-emerald-800 bg-emerald-50/30">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-700 font-semibold mb-1">Password</label>
+            <input type="password" id="reg-password" placeholder="Buat kata sandi..." required class="w-full rounded-lg border border-slate-300 p-2.5 focus:outline-none focus:border-emerald-600">
+          </div>
+          <div>
+            <label class="block text-slate-700 font-semibold mb-1">Konfirmasi Password</label>
+            <input type="password" id="reg-password-confirm" placeholder="Ulangi kata sandi..." required class="w-full rounded-lg border border-slate-300 p-2.5 focus:outline-none focus:border-emerald-600">
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modal-register')" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Batal</button>
+          <button type="submit" id="btn-reg-submit" class="px-5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold flex items-center gap-2">
+            <i class="fa-solid fa-user-check"></i>
+            <span>Daftar Sekarang</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: RESET PASSWORD ==================== -->
+  <div id="modal-reset-password" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center text-sm font-bold shadow-sm">
+            <i class="fa-solid fa-key"></i>
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-800 text-base">Reset Password Akun</h4>
+            <p class="text-xs text-slate-500">Perbarui kata sandi akun SIM-PKL Anda</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-reset-password')" class="text-slate-400 hover:text-slate-600">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form id="form-reset-password" onsubmit="handleResetPasswordSubmit(event)" class="space-y-3.5 text-xs">
+        <div>
+          <label class="block text-slate-700 font-semibold mb-1">NIM / Username Terdaftar</label>
+          <input type="text" id="reset-identifier" placeholder="Masukkan NIM (contoh: 23EO10053) atau dpl" required class="w-full rounded-lg border border-slate-300 p-2.5 focus:outline-none focus:border-emerald-600 font-medium">
+        </div>
+
+        <div>
+          <label class="block text-slate-700 font-semibold mb-1">Password Baru</label>
+          <input type="password" id="reset-new-password" placeholder="Masukkan password baru..." required class="w-full rounded-lg border border-slate-300 p-2.5 focus:outline-none focus:border-emerald-600">
+        </div>
+
+        <div>
+          <label class="block text-slate-700 font-semibold mb-1">Konfirmasi Password Baru</label>
+          <input type="password" id="reset-confirm-password" placeholder="Ulangi password baru..." required class="w-full rounded-lg border border-slate-300 p-2.5 focus:outline-none focus:border-emerald-600">
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modal-reset-password')" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Batal</button>
+          <button type="submit" id="btn-reset-submit" class="px-5 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold flex items-center gap-2">
+            <i class="fa-solid fa-arrows-rotate"></i>
+            <span>Simpan Password Baru</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== HIDDEN PRINT / PDF SHEET CONTAINER ==================== -->
+  <div id="pdf-print-area">
+    <!-- Kop Surat Resmi Kampus UNUGHA -->
+    <div style="border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;">
+      <img src="assets/unugha_logo.png" style="width: 65px; height: 65px; object-fit: contain;">
+      <div style="text-align: center; flex: 1;">
+        <h3 style="margin: 0; font-size: 13pt; font-weight: bold; text-transform: uppercase;">UNIVERSITAS NAHDLATUL ULAMA AL GHAZALI (UNUGHA) CILACAP</h3>
+        <h4 style="margin: 2px 0; font-size: 11pt; font-weight: bold; text-transform: uppercase;">FAKULTAS MATEMATIKA DAN ILMU KOMPUTER (FMIKOM)</h4>
+        <p style="margin: 0; font-size: 9pt;">Lembaga Pendidikan Tinggi Nahdlatul Ulama (LPTNU) • Jl. Kemerdekaan Barat No. 17 Kesugihan Cilacap</p>
+      </div>
+      <div style="width: 65px;"></div>
+    </div>
+
+    <!-- Judul Dokumen Cetak -->
+    <div style="text-align: center; margin-bottom: 14px;">
+      <h4 style="margin: 0; font-size: 11pt; font-weight: bold; text-transform: uppercase;" id="print-doc-title">JURNAL & BUKU LOG AKTIVITAS HARIAN PRAKTIK KERJA LAPANGAN (PKL)</h4>
+      <p style="margin: 2px 0; font-size: 9.5pt; font-style: italic;">Fokus Bidang: Network Struktural (Infrastruktur Jaringan & Structured Cabling)</p>
+    </div>
+
+    <!-- Identitas Ringkas -->
+    <table style="width: 100%; margin-bottom: 12px; font-size: 9pt; border: none !important;">
+      <tr style="border: none !important;">
+        <td style="border: none !important; width: 18%; padding: 2px 0;"><strong>Nama Mahasiswa</strong></td>
+        <td style="border: none !important; width: 2%; padding: 2px 0;">:</td>
+        <td style="border: none !important; width: 30%; padding: 2px 0;" id="print-mhs-nama">Mohammad Asngad</td>
+        <td style="border: none !important; width: 22%; padding: 2px 0;"><strong>Dosen Pembimbing (DPL)</strong></td>
+        <td style="border: none !important; width: 2%; padding: 2px 0;">:</td>
+        <td style="border: none !important; width: 26%; padding: 2px 0;"><strong>Eka Susilowati, S.Si, M.Sc.</strong></td>
+      </tr>
+      <tr style="border: none !important;">
+        <td style="border: none !important; padding: 2px 0;"><strong>NIM</strong></td>
+        <td style="border: none !important; padding: 2px 0;">:</td>
+        <td style="border: none !important; padding: 2px 0;" id="print-mhs-nim">23EO10053</td>
+        <td style="border: none !important; padding: 2px 0;"><strong>Pembimbing Lapangan</strong></td>
+        <td style="border: none !important; padding: 2px 0;">:</td>
+        <td style="border: none !important; padding: 2px 0;">Agun Nurul Widiantoro, S.Kom</td>
+      </tr>
+      <tr style="border: none !important;">
+        <td style="border: none !important; padding: 2px 0;"><strong>Program Studi</strong></td>
+        <td style="border: none !important; padding: 2px 0;">:</td>
+        <td style="border: none !important; padding: 2px 0;">S1 Informatika / FMIKOM</td>
+        <td style="border: none !important; padding: 2px 0;"><strong>Periode Pelaksanaan</strong></td>
+        <td style="border: none !important; padding: 2px 0;">:</td>
+        <td style="border: none !important; padding: 2px 0;">23 Nov 2026 s.d. 23 Jan 2027</td>
+      </tr>
+    </table>
+
+    <!-- Konten Tabel Cetak -->
+    <div id="print-table-container"></div>
+
+    <!-- Lembar Tanda Tangan Resmi Pengesahan -->
+    <div style="margin-top: 24px; page-break-inside: avoid;">
+      <table style="width: 100%; border: none !important; font-size: 9pt; text-align: center;">
+        <tr style="border: none !important;">
+          <td style="border: none !important; width: 35%; padding-bottom: 50px;">
+            Mengetahui,<br>
+            <strong>Dosen Pembimbing Lapangan (DPL)</strong><br><br><br><br>
+            <strong>Eka Susilowati, S.Si, M.Sc.</strong><br>
+            NIDN. .....................................
+          </td>
+          <td style="border: none !important; width: 30%;"></td>
+          <td style="border: none !important; width: 35%; padding-bottom: 50px;">
+            Cilacap, 23 Januari 2027<br>
+            <strong>Pembimbing Lapangan (LPTNU)</strong><br><br><br><br>
+            <strong>Agun Nurul Widiantoro, S.Kom</strong><br>
+            NIP/NIDN. .....................................
+          </td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- Application Logic -->
+  <script src="js/app.js"></script>
+</body>
+</html>
